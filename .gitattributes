@@ -1,0 +1,14 @@
+# Keep LF line endings in the repository and in every checkout, Windows included,
+# so scripts behave the same on a laptop, in Docker and in GitHub Actions.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Never touch binary files
+*.pb binary
+*.gz binary
+*.zip binary
+*.png binary
+*.jpg binary

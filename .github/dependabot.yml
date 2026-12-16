@@ -1,0 +1,10 @@
+# Opens a pull request when a GitHub Action used by CI has a new version.
+# Security alerts for Python packages are turned on in Settings > Code security.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: "ci"
