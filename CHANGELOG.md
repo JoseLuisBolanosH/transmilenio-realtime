@@ -7,6 +7,10 @@ milestone is a new minor version (milestone 2 = 0.2.0, and so on).
 
 ## [Unreleased]
 
+### Fixed
+
+- The coverage data file (`.coverage`) is no longer committed.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
