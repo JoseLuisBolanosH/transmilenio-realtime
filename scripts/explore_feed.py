@@ -210,7 +210,7 @@ def main() -> None:
     report = profile(items, manifest, settings, source)
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(args.out).write_text(report.rstrip("\n") + "\n", encoding="utf-8")
+        Path(args.out).write_text(report.rstrip("\n") + "\n", encoding="utf-8", newline="\n")
         print(f"wrote {args.out}", file=sys.stderr)
     else:
         print(report)

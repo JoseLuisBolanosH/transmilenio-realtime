@@ -11,7 +11,7 @@ with Spark Structured Streaming and stores the history in Apache Iceberg tables.
 answer operational questions in real time: how many buses each route runs, how often they really
 pass, where they bunch together, and whether the feed itself is healthy.
 
-> Status: **milestone 1 of 6** (ingestion into Kafka). See the [roadmap](#roadmap).
+> Status: **milestone 2 of 6 in progress** (static schedule in PostgreSQL). See the [roadmap](#roadmap).
 
 ## Architecture
 
@@ -69,6 +69,12 @@ tm-producer live
 # 3b. Or replay archived data (works even when the feed is down)
 python scripts/fetch_archive.py 2026/11/18 --hour 12      # 7-8 a.m. Bogotá: ~130 files, ~19 MB
 tm-producer replay data/archive/raw/2026/11/18 --speed 10
+
+# 4. Static schedule: download GTFS.zip, describe it, load it into PostgreSQL
+tm-schedule download
+tm-schedule profile --out docs/schedule-profile.md
+tm-schedule load
+tm-schedule status
 ```
 
 On Windows PowerShell, step 1 is:
@@ -96,14 +102,31 @@ described in [CONTRIBUTING.md](CONTRIBUTING.md) and changes are listed in [CHANG
 | `tm.feed_health.v1` | file name | one poll: changed or not, counts, latency, frozen flag | 7 days |
 | `tm.dlq.v1` | — | one rejected report and the reason | 14 days |
 
+## Static schedule in PostgreSQL
+
+`tm-schedule load` turns every file of `GTFS.zip` into a table of the `gtfs` schema (`gtfs.routes`,
+`gtfs.stops`, `gtfs.trips`, `gtfs.stop_times`, ...), with the values exactly as published. The new
+version is built in a staging schema and swapped in one transaction, so queries never see a
+half-loaded schedule; each load is logged in `gtfs_meta.feed_versions`. Details and trade-offs:
+[ADR 0003](docs/adr/0003-static-schedule-load.md).
+
+```sql
+-- Planned stops of one trip, in order (all columns are text in the raw layer)
+SELECT st.stop_sequence::int AS seq, st.arrival_time, s.stop_name
+FROM gtfs.stop_times st JOIN gtfs.stops s USING (stop_id)
+WHERE st.trip_id = 'TTABA0652.15.12462'
+ORDER BY seq;
+```
+
 ## Project structure
 
 ```text
 src/tm_rt/        producer package: feed client, validation, deduplication, pipelines, replay
+src/tm_rt/schedule/  static schedule: download, profile and load GTFS.zip into PostgreSQL
 scripts/          explore_feed.py (data profile), fetch_archive.py (download archived days)
 tests/            unit tests with synthetic feeds, plus an optional test on real snapshots
 docs/             data profile and architecture decision records
-docker-compose.yml  Kafka (KRaft), topic setup, Kafka UI, optional producer container
+docker-compose.yml  Kafka (KRaft), topic setup, Kafka UI, PostgreSQL, optional producer container
 ```
 
 ## Roadmap
@@ -111,6 +134,8 @@ docker-compose.yml  Kafka (KRaft), topic setup, Kafka UI, optional producer cont
 - [x] 0. Explore the feed and write the data profile
 - [x] 1. Producer into Kafka with validation, deduplication, raw archive and replay
 - [ ] 2. Load the daily GTFS schedule and measure how many real-time trips match it
+  - [x] Download only new versions, profile the files, raw load into PostgreSQL with an atomic swap
+  - [ ] Typed schedule model and the real-time match report
 - [ ] 3. Spark Structured Streaming into Iceberg (bronze and silver) on MinIO
 - [ ] 4. Metrics (arrivals, headways, bunching, delay) and a Grafana dashboard
 - [ ] 5. Airflow for the daily schedule and Iceberg maintenance; feed-frozen alerts

@@ -17,6 +17,7 @@ dependencies = [
     "requests>=2.32",
     "pydantic>=2.7",
     "confluent-kafka>=2.6",
+    "psycopg[binary]>=3.2",
 ]
 
 [project.optional-dependencies]
@@ -32,6 +33,7 @@ dev = [
 
 [project.scripts]
 tm-producer = "tm_rt.producer:main"
+tm-schedule = "tm_rt.schedule.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -39,6 +41,7 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+markers = ["postgres: needs a PostgreSQL server (docker compose up -d postgres)"]
 
 [tool.coverage.run]
 source = ["tm_rt"]
