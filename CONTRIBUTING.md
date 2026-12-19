@@ -41,6 +41,11 @@ The same checks run on your machine and in GitHub Actions:
 | Type check | `mypy src` | before opening a pull request |
 | Tests and coverage (85 % minimum) | `pytest --cov` | before opening a pull request |
 
+Tests marked `postgres` load data into a real database. Start it first with
+`docker compose up -d postgres`; without it those tests are skipped on your machine. In CI they
+run against a PostgreSQL service container and are never skipped (`TM_REQUIRE_PG=1`). Each test
+works in its own throwaway schema, so your loaded schedule is not touched.
+
 ## Branches, commits and pull requests
 
 - `main` is protected: changes arrive only through pull requests with green CI.

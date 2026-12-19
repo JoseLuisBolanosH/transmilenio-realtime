@@ -42,6 +42,11 @@ class Settings:
     # Raw snapshots (same folder layout as the community archive)
     raw_dir: str = "data/raw"
 
+    # Static schedule (GTFS.zip) and the PostgreSQL database that holds it
+    gtfs_dir: str = "data/gtfs"
+    pg_dsn: str = "postgresql://tm:tm@localhost:5432/transmilenio"
+    pg_schema: str = "gtfs"  # tables of the current schedule; also <schema>_staging and <schema>_meta
+
     # Validation rules (based on the data profile in docs/data-profile.md)
     max_age_s: int = 600  # reports older than 10 min vs the feed header are dropped
     max_future_s: int = 60  # reports more than 1 min in the future are dropped
@@ -65,6 +70,9 @@ class Settings:
             topic_health=_env("TOPIC_HEALTH", cls.topic_health),
             topic_dlq=_env("TOPIC_DLQ", cls.topic_dlq),
             raw_dir=_env("TM_RAW_DIR", cls.raw_dir),
+            gtfs_dir=_env("TM_GTFS_DIR", cls.gtfs_dir),
+            pg_dsn=_env("TM_PG_DSN", cls.pg_dsn),
+            pg_schema=_env("TM_PG_SCHEMA", cls.pg_schema),
             max_age_s=int(_env("TM_MAX_AGE_S", str(cls.max_age_s))),
             max_future_s=int(_env("TM_MAX_FUTURE_S", str(cls.max_future_s))),
         )

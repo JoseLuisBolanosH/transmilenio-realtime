@@ -7,6 +7,12 @@ milestone is a new minor version (milestone 2 = 0.2.0, and so on).
 
 ## [Unreleased]
 
+### Added
+
+- `tm-schedule`: download GTFS.zip only when a new version is published, profile it and
+  load it into PostgreSQL with an atomic swap (milestone 2, part 1).
+- PostgreSQL 18 in Docker Compose and in CI.
+
 ### Fixed
 
 - The coverage data file (`.coverage`) is no longer committed.

@@ -1,6 +1,8 @@
 # Milestone 1: Kafka (single node, KRaft mode), topic setup and a web UI.
-# Start:  docker compose up -d        UI: http://localhost:8080
-# Stop:   docker compose stop (keeps messages)  |  docker compose down (deletes them)
+# Milestone 2: PostgreSQL for the static schedule (GTFS.zip).
+# Start:  docker compose up -d        Kafka UI: http://localhost:8080   PostgreSQL: localhost:5432
+# Stop:   docker compose stop (keeps everything)  |  docker compose down (deletes Kafka messages;
+#         the PostgreSQL data stays in the pgdata volume until `docker compose down -v`)
 
 services:
   kafka:
@@ -63,6 +65,25 @@ services:
       KAFKA_CLUSTERS_0_NAME: transmilenio
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:19092
 
+  postgres:
+    image: postgres:18
+    container_name: tm-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-tm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tm} # local development only; change it in .env
+      POSTGRES_DB: ${POSTGRES_DB:-transmilenio}
+    ports:
+      - "127.0.0.1:5432:5432" # reachable from this computer only, not from the rest of the network
+    volumes:
+      # PostgreSQL 18+ images keep their data under /var/lib/postgresql/<major>/docker:
+      # the volume goes on /var/lib/postgresql (not .../data as in 17 and older).
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   # Optional: run the producer in a container instead of on your computer.
   #   docker compose --profile app up -d --build
   producer:
@@ -79,3 +100,6 @@ services:
       - ./data:/data
     command: ["live"]
     restart: unless-stopped
+
+volumes:
+  pgdata: # the loaded schedule survives `docker compose down`

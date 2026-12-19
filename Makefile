@@ -3,7 +3,7 @@ PY ?= python3
 DAY ?= 2026/11/18
 HOUR ?= 12
 
-.PHONY: install up down topics test lint typecheck check explore-live profile-archive fetch-archive live replay replay-dry
+.PHONY: install up down topics test lint typecheck check schedule-download schedule-profile schedule-load psql explore-live profile-archive fetch-archive live replay replay-dry
 
 install:            ## create the virtual environment, install everything and the git hooks
 	$(PY) -m venv .venv && . .venv/bin/activate && pip install -e ".[dev]" && pre-commit install
@@ -27,6 +27,18 @@ typecheck:
 	mypy src
 
 check: lint typecheck test   ## everything CI runs
+
+schedule-download:  ## milestone 2: download GTFS.zip if TransMilenio published a new one
+	tm-schedule download
+
+schedule-profile:   ## milestone 2: describe the newest GTFS.zip
+	tm-schedule profile --out docs/schedule-profile.md
+
+schedule-load:      ## milestone 2: load the newest GTFS.zip into PostgreSQL
+	tm-schedule load
+
+psql:               ## open a SQL console on the project database
+	docker exec -it tm-postgres psql -U tm -d transmilenio
 
 explore-live:       ## milestone 0: profile the live feed
 	$(PY) scripts/explore_feed.py --live --samples 6 --interval 10 --out docs/data-profile-live.md
